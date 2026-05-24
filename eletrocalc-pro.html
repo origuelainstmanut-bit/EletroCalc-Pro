@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EletroCalc Pro</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      padding:18px;
+      font-family:Arial, sans-serif;
+      background:#0f172a;
+      color:white;
+    }
+
+    .container{
+      max-width:720px;
+      margin:auto;
+    }
+
+    h1{
+      text-align:center;
+      color:#38bdf8;
+      font-size:30px;
+      margin-bottom:6px;
+    }
+
+    .sub{
+      text-align:center;
+      color:#cbd5e1;
+      font-size:14px;
+      margin-bottom:20px;
+    }
+
+    .card{
+      background:#1e293b;
+      padding:18px;
+      border-radius:18px;
+      box-shadow:0 0 18px rgba(0,0,0,0.35);
+      margin-bottom:18px;
+    }
+
+    label{
+      display:block;
+      margin-top:14px;
+      font-size:15px;
+      font-weight:bold;
+      color:#e2e8f0;
+    }
+
+    input, select, button, textarea{
+      width:100%;
+      padding:13px;
+      margin-top:7px;
+      font-size:16px;
+      border-radius:10px;
+      border:none;
+      box-sizing:border-box;
+    }
+
+    input, select, textarea{
+      background:white;
+      color:black;
+    }
+
+    button{
+      background:#0ea5e9;
+      color:white;
+      font-weight:bold;
+      margin-top:18px;
+      cursor:pointer;
+    }
+
+    .pdf{
+      background:#22c55e;
+    }
+
+    .clear{
+      background:#64748b;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    @media(max-width:650px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .resultado{
+      background:#020617;
+      border:1px solid #38bdf8;
+      border-radius:14px;
+      padding:15px;
+      white-space:pre-wrap;
+      line-height:1.55;
+      font-size:15px;
+      margin-top:18px;
+    }
+
+    .aviso{
+      background:#334155;
+      padding:12px;
+      border-radius:12px;
+      font-size:13px;
+      color:#e2e8f0;
+      line-height:1.45;
+    }
+
+    .footer{
+      text-align:center;
+      color:#94a3b8;
+      font-size:12px;
+      margin-top:18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>⚡ EletroCalc Pro</h1>
+  <div class="sub">
+    Cálculos elétricos orientativos com memória técnica — BT e MT
+  </div>
+
+  <div class="card aviso">
+    Esta ferramenta auxilia cálculos preliminares de engenharia elétrica.
+    O dimensionamento final deve ser validado por profissional habilitado,
+    considerando a ABNT NBR 5410, ABNT NBR 14039, guias técnicos, tabelas oficiais,
+    condições reais de instalação, fabricante e concessionária.
+  </div>
+
+  <div class="card">
+
+    <div class="grid">
+      <div>
+        <label>Responsável técnico / usuário</label>
+        <input id="responsavel" placeholder="Ex.: Flavio Henrique Origuela Meira">
+      </div>
+
+      <div>
+        <label>CREA / Registro opcional</label>
+        <input id="crea" placeholder="Ex.: CREA-RJ ...">
+      </div>
+    </div>
+
+    <label>Descrição do circuito</label>
+    <input id="descricao" placeholder="Ex.: Alimentador do CCM-01">
+
+    <div class="grid">
+      <div>
+        <label>Tipo de instalação</label>
+        <select id="classeTensao">
+          <option value="BT">Baixa tensão - NBR 5410</option>
+          <option value="MT">Média tensão - NBR 14039</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Sistema elétrico</label>
+        <select id="sistema">
+          <option value="mono">Monofásico</option>
+          <option value="bifasico">Bifásico</option>
+          <option value="tri" selected>Trifásico</option>
+          <option value="cc">Corrente contínua</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Tipo de carga</label>
+        <select id="tipoCarga">
+          <option value="forca">Força / Tomadas</option>
+          <option value="iluminacao">Iluminação</option>
+          <option value="motor">Motor</option>
+          <option value="controle">Controle / Sinalização</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Material do condutor</label>
+        <select id="material">
+          <option value="cobre">Cobre</option>
+          <option value="aluminio">Alumínio</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Isolação</label>
+        <select id="isolacao">
+          <option value="PVC70">PVC / LSHF 70°C</option>
+          <option value="XLPE90" selected>XLPE / EPR / HEPR 90°C</option>
+          <option value="EPR105">EPR 105°C</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Método de referência</label>
+        <select id="metodo">
+          <option value="A1">A1 - eletroduto em parede isolante</option>
+          <option value="A2">A2 - cabo multipolar em parede isolante</option>
+          <option value="B1" selected>B1 - condutores em eletroduto</option>
+          <option value="B2">B2 - cabo multipolar em eletroduto</option>
+          <option value="C">C - sobre parede / bandeja</option>
+          <option value="D">D - enterrado</option>
+          <option value="E">E - multipolar ao ar livre</option>
+          <option value="F">F - unipolares ao ar livre</option>
+          <option value="G">G - unipolares espaçados</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Potência</label>
+        <input id="potencia" type="number" value="10" step="0.01">
+      </div>
+
+      <div>
+        <label>Unidade da potência</label>
+        <select id="unidadePotencia">
+          <option value="W">W</option>
+          <option value="kW" selected>kW</option>
+          <option value="VA">VA</option>
+          <option value="kVA">kVA</option>
+          <option value="CV">CV</option>
+          <option value="HP">HP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Tensão nominal V</label>
+        <input id="tensao" type="number" value="380" step="0.01">
+      </div>
+
+      <div>
+        <label>Fator de potência</label>
+        <input id="fp" type="number" value="0.92" step="0.01">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Rendimento η</label>
+        <input id="rendimento" type="number" value="0.95" step="0.01">
+      </div>
+
+      <div>
+        <label>Comprimento do circuito m</label>
+        <input id="comprimento" type="number" value="50" step="0.01">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Fator de correção temperatura</label>
+        <input id="fct" type="number" value="1" step="0.01">
+      </div>
+
+      <div>
+        <label>Fator de correção agrupamento</label>
+        <input id="fcg" type="number" value="1" step="0.01">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Fator de correção adicional</label>
+        <input id="fca" type="number" value="1" step="0.01">
+      </div>
+
+      <div>
+        <label>Iz tabelado opcional A</label>
+        <input id="izManual" type="number" placeholder="Informe se tiver tabela oficial">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Limite de queda de tensão %</label>
+        <input id="limiteQueda" type="number" value="4" step="0.1">
+      </div>
+
+      <div>
+        <label>Corrente de curto-circuito kA</label>
+        <input id="icc" type="number" value="10" step="0.01">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Tempo de atuação da proteção s</label>
+        <input id="tempoCC" type="number" value="0.5" step="0.01">
+      </div>
+
+      <div>
+        <label>Fator k para curto-circuito</label>
+        <select id="kcc">
+          <option value="115">115 - Cu PVC 70°C</option>
+          <option value="143" selected>143 - Cu XLPE/EPR 90°C</option>
+          <option value="76">76 - Al PVC 70°C</option>
+          <option value="94">94 - Al XLPE/EPR 90°C</option>
+          <option value="159">159 - PE cobre nu condições normais</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Observações técnicas</label>
+    <textarea id="obs" rows="3" placeholder="Ex.: circuito em eletrocalha, ambiente industrial, verificar tabela oficial de capacidade de corrente."></textarea>
+
+    <button onclick="calcular()">Calcular</button>
+    <button class="pdf" onclick="gerarPDF()">Gerar PDF Técnico</button>
+    <button class="clear" onclick="limpar()">Limpar Resultado</button>
+
+    <div class="resultado" id="resultado">
+Preencha os dados e clique em Calcular.
+    </div>
+
+  </div>
+
+  <div class="footer">
+    © 2026 Flavio Henrique Origuela Meira. Todos os direitos reservados.
+  </div>
+
+</div>
+
+<script>
+
+let memoria = "";
+
+const secoes = [
+  0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70,
+  95, 120, 150, 185, 240, 300, 400, 500, 630, 800, 1000
+];
+
+const resistividade = {
+  cobre: 0.017241,
+  aluminio: 0.028264
+};
+
+function numero(id){
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function texto(id){
+  return document.getElementById(id).value;
+}
+
+function converterPotencia(valor, unidade){
+  if(unidade === "W") return valor;
+  if(unidade === "kW") return valor * 1000;
+  if(unidade === "VA") return valor;
+  if(unidade === "kVA") return valor * 1000;
+  if(unidade === "CV") return valor * 735.49875;
+  if(unidade === "HP") return valor * 745.699872;
+  return valor;
+}
+
+function correnteProjeto(Pw, unidade, sistema, V, fp, eta){
+  let aparente = unidade === "VA" || unidade === "kVA";
+
+  if(sistema === "tri"){
+    if(aparente){
+      return Pw / (Math.sqrt(3) * V);
+    }
+    return Pw / (Math.sqrt(3) * V * fp * eta);
+  }
+
+  if(sistema === "mono" || sistema === "bifasico"){
+    if(aparente){
+      return Pw / V;
+    }
+    return Pw / (V * fp * eta);
+  }
+
+  if(sistema === "cc"){
+    return Pw / V;
+  }
+
+  return 0;
+}
+
+function secaoMinima(tipoCarga, material, classeTensao){
+  if(classeTensao === "MT"){
+    return material === "cobre" ? 10 : 16;
+  }
+
+  if(material === "aluminio"){
+    if(tipoCarga === "controle") return 4;
+    return 16;
+  }
+
+  if(tipoCarga === "iluminacao") return 1.5;
+  if(tipoCarga === "controle") return 0.5;
+  return 2.5;
+}
+
+function secaoPE(secaoFase, material){
+  if(material === "aluminio"){
+    if(secaoFase <= 16) return 16;
+    if(secaoFase <= 35) return 16;
+    return proximaSecao(secaoFase / 2);
+  }
+
+  if(secaoFase <= 16) return secaoFase;
+  if(secaoFase <= 35) return 16;
+  return proximaSecao(secaoFase / 2);
+}
+
+function secaoNeutro(secaoFase){
+  if(secaoFase <= 25) return secaoFase;
+  if(secaoFase === 35) return 25;
+  if(secaoFase === 50) return 25;
+  if(secaoFase === 70) return 35;
+  if(secaoFase === 95) return 50;
+  if(secaoFase === 120) return 70;
+  if(secaoFase === 150) return 70;
+  if(secaoFase === 185) return 95;
+  if(secaoFase === 240) return 120;
+  if(secaoFase === 300) return 150;
+  if(secaoFase === 400) return 185;
+  return proximaSecao(secaoFase / 2);
+}
+
+function proximaSecao(valor){
+  for(let s of secoes){
+    if(s >= valor) return s;
+  }
+  return secoes[secoes.length - 1];
+}
+
+function estimarIz(secao, material, isolacao, metodo){
+  let base = material === "cobre" ? 11 : 8.5;
+  let expo = 0.72;
+
+  let fatorIsolacao = 1;
+  if(isolacao === "PVC70") fatorIsolacao = 0.88;
+  if(isolacao === "XLPE90") fatorIsolacao = 1;
+  if(isolacao === "EPR105") fatorIsolacao = 1.05;
+
+  let fatorMetodo = {
+    A1:0.78, A2:0.72, B1:0.88, B2:0.82,
+    C:1.00, D:0.95, E:1.08, F:1.12, G:1.18
+  }[metodo] || 0.88;
+
+  return base * Math.pow(secao, expo) * fatorIsolacao * fatorMetodo;
+}
+
+function quedaTensao(secao, material, sistema, Lm, I, V, fp){
+  let rho = resistividade[material];
+  let Lkm = Lm / 1000;
+  let Rkm = rho * 1000 / secao;
+  let Xkm = 0.08;
+  let sen = Math.sqrt(Math.max(0, 1 - fp * fp));
+
+  let deltaV = 0;
+
+  if(sistema === "tri"){
+    deltaV = Math.sqrt(3) * I * Lkm * (Rkm * fp + Xkm * sen);
+  }else if(sistema === "mono" || sistema === "bifasico"){
+    deltaV = 2 * I * Lkm * (Rkm * fp + Xkm * sen);
+  }else{
+    deltaV = 2 * I * Lkm * Rkm;
+  }
+
+  let percentual = (deltaV / V) * 100;
+
+  return {
+    deltaV,
+    percentual,
+    Rkm,
+    Xkm
+  };
+}
+
+function secaoPorQueda(material, sistema, Lm, I, V, fp, limite){
+  for(let s of secoes){
+    let q = quedaTensao(s, material, sistema, Lm, I, V, fp);
+    if(q.percentual <= limite){
+      return s;
+    }
+  }
+  return secoes[secoes.length - 1];
+}
+
+function secaoPorCurto(iccKA, tempo, k){
+  let I = iccKA * 1000;
+  let s = (I * Math.sqrt(tempo)) / k;
+  return proximaSecao(s);
+}
+
+function selecionarSecaoPorCorrente(Icorrigida, material, isolacao, metodo, izManual){
+  for(let s of secoes){
+    let iz = izManual > 0 ? izManual : estimarIz(s, material, isolacao, metodo);
+    if(iz >= Icorrigida){
+      return {
+        secao:s,
+        iz:iz,
+        modo: izManual > 0 ? "Iz informado pelo usuário" : "Iz estimado pelo app"
+      };
+    }
+  }
+
+  return {
+    secao:secoes[secoes.length - 1],
+    iz:estimarIz(secoes[secoes.length - 1], material, isolacao, metodo),
+    modo:"Limite da tabela interna orientativa"
+  };
+}
+
+function calcular(){
+  let responsavel = texto("responsavel");
+  let crea = texto("crea");
+  let descricao = texto("descricao");
+  let classeTensao = texto("classeTensao");
+  let sistema = texto("sistema");
+  let tipoCarga = texto("tipoCarga");
+  let material = texto("material");
+  let isolacao = texto("isolacao");
+  let metodo = texto("metodo");
+
+  let potencia = numero("potencia");
+  let unidade = texto("unidadePotencia");
+  let V = numero("tensao");
+  let fp = numero("fp");
+  let eta = numero("rendimento");
+  let L = numero("comprimento");
+
+  let fct = numero("fct") || 1;
+  let fcg = numero("fcg") || 1;
+  let fca = numero("fca") || 1;
+
+  let limiteQueda = numero("limiteQueda");
+  let icc = numero("icc");
+  let tempoCC = numero("tempoCC");
+  let kcc = numero("kcc");
+  let izManual = numero("izManual");
+  let obs = texto("obs");
+
+  if(potencia <= 0 || V <= 0 || fp <= 0 || eta <= 0){
+    document.getElementById("resultado").textContent =
+      "Verifique potência, tensão, fator de potência e rendimento.";
+    return;
+  }
+
+  let Pw = converterPotencia(potencia, unidade);
+  let I = correnteProjeto(Pw, unidade, sistema, V, fp, eta);
+
+  let fatorTotal = fct * fcg * fca;
+  let Icorrigida = I / fatorTotal;
+
+  let sMin = secaoMinima(tipoCarga, material, classeTensao);
+  let sQueda = secaoPorQueda(material, sistema, L, I, V, fp, limiteQueda);
+  let sCC = secaoPorCurto(icc, tempoCC, kcc);
+  let sCorrenteObj = selecionarSecaoPorCorrente(Icorrigida, material, isolacao, metodo, izManual);
+  let sCorrente = sCorrenteObj.secao;
+
+  let sFinal = proximaSecao(Math.max(sMin, sQueda, sCC, sCorrente));
+
+  let quedaFinal = quedaTensao(sFinal, material, sistema, L, I, V, fp);
+  let pe = secaoPE(sFinal, material);
+  let neutro = secaoNeutro(sFinal);
+
+  let conformeQueda = quedaFinal.percentual <= limiteQueda ? "CONFORME" : "NÃO CONFORME";
+  let classeTexto = classeTensao === "BT" ? "Baixa tensão - ABNT NBR 5410" : "Média tensão - ABNT NBR 14039";
+
+  memoria =
+`ELETROCALC PRO - MEMÓRIA DE CÁLCULO
+
+1. IDENTIFICAÇÃO
+Responsável: ${responsavel || "Não informado"}
+CREA/Registro: ${crea || "Não informado"}
+Circuito: ${descricao || "Não informado"}
+Classe: ${classeTexto}
+
+2. DADOS DE ENTRADA
+Sistema: ${sistema}
+Tipo de carga: ${tipoCarga}
+Material: ${material}
+Isolação: ${isolacao}
+Método de referência: ${metodo}
+Potência informada: ${potencia} ${unidade}
+Potência convertida: ${(Pw/1000).toFixed(3)} kW ou kVA equivalente
+Tensão: ${V} V
+Fator de potência: ${fp}
+Rendimento: ${eta}
+Comprimento: ${L} m
+
+3. CORRENTE
+Corrente de projeto Ib: ${I.toFixed(2)} A
+Fatores de correção:
+- Temperatura: ${fct}
+- Agrupamento: ${fcg}
+- Adicional: ${fca}
+Fator total: ${fatorTotal.toFixed(3)}
+Corrente corrigida para seleção: ${Icorrigida.toFixed(2)} A
+
+4. CRITÉRIOS DE DIMENSIONAMENTO
+Seção mínima: ${sMin} mm²
+Seção por capacidade de corrente: ${sCorrente} mm²
+Iz considerado: ${sCorrenteObj.iz.toFixed(2)} A
+Critério Iz: ${sCorrenteObj.modo}
+Seção por queda de tensão: ${sQueda} mm²
+Seção por curto-circuito térmico: ${sCC} mm²
+
+5. RESULTADO RECOMENDADO
+Seção final recomendada: ${sFinal} mm²
+Condutor de proteção PE: ${pe} mm²
+Condutor neutro orientativo: ${neutro} mm²
+
+6. QUEDA DE TENSÃO
+Resistência estimada R: ${quedaFinal.Rkm.toFixed(4)} ohm/km
+Reatância estimada X: ${quedaFinal.Xkm.toFixed(4)} ohm/km
+Queda de tensão: ${quedaFinal.deltaV.toFixed(2)} V
+Queda percentual: ${quedaFinal.percentual.toFixed(2)} %
+Limite adotado: ${limiteQueda} %
+Status: ${conformeQueda}
+
+7. CURTO-CIRCUITO
+Icc presumida: ${icc} kA
+Tempo de atuação: ${tempoCC} s
+Fator k adotado: ${kcc}
+Seção calculada por critério adiabático:
+S = Icc × √t / k
+
+8. OBSERVAÇÕES
+${obs || "Sem observações adicionais."}
+
+9. AVISO TÉCNICO
+Resultado orientativo. Conferir tabelas oficiais de capacidade de condução de corrente,
+fatores de correção, método de instalação, agrupamento, temperatura, curto-circuito,
+queda de tensão, proteção, sobrecarga e requisitos da concessionária/fabricante.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function gerarPDF(){
+  if(memoria.trim() === ""){
+    alert("Calcule antes de gerar o PDF.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let linhas = doc.splitTextToSize(memoria, 185);
+  let y = 15;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("ELETROCALC PRO", 105, y, {align:"center"});
+
+  y += 7;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Relatório técnico orientativo de cálculo elétrico", 105, y, {align:"center"});
+
+  y += 10;
+
+  doc.setFontSize(8);
+
+  linhas.forEach(linha => {
+    if(y > 282){
+      doc.addPage();
+      y = 15;
+    }
+
+    doc.text(linha, 12, y);
+    y += 4.5;
+  });
+
+  doc.setFontSize(8);
+  doc.text("© 2026 Flavio Henrique Origuela Meira. Todos os direitos reservados.", 105, 290, {align:"center"});
+
+  doc.save("eletrocalc_pro_memoria_calculo.pdf");
+}
+
+function limpar(){
+  memoria = "";
+  document.getElementById("resultado").textContent =
+    "Preencha os dados e clique em Calcular.";
+}
+
+</script>
+
+</body>
+</html>
